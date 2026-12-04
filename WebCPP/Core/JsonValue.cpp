@@ -77,7 +77,10 @@ namespace web
 		{
 			if (i > 0)
 				json += ",";
-			write(value.items()[i], json);
+			if (value.items()[i].type() == JsonType::undefined)
+				json += "null";
+			else
+				write(value.items()[i], json);
 		}
 		json += "]";
 	}
@@ -85,14 +88,19 @@ namespace web
 	void JsonValueImpl::write_object(const JsonValue& value, std::string& json)
 	{
 		json += "{";
+		bool first = true;
 		std::map<std::string, JsonValue>::const_iterator it;
 		for (it = value.properties().begin(); it != value.properties().end(); ++it)
 		{
-			if (it != value.properties().begin())
-				json += ",";
-			write_string(it->first, json);
-			json += ":";
-			write(it->second, json);
+			if (it->second.type() != JsonType::undefined)
+			{
+				if (first == false)
+					json += ",";
+				first = false;
+				write_string(it->first, json);
+				json += ":";
+				write(it->second, json);
+			}
 		}
 		json += "}";
 	}
