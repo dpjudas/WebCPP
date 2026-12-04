@@ -85,7 +85,10 @@ namespace web
 				for (int j = 0; j < indent; j++)
 					json += "  ";
 			}
-			write(value.items()[i], json, indent + 1);
+			if (value.items()[i].type() == JsonType::undefined)
+				json += "null";
+			else
+				write(value.items()[i], json, indent + 1);
 		}
 
 		if (indent != -1)
@@ -105,22 +108,27 @@ namespace web
 			indent++;
 
 		json += "{";
+		bool first = true;
 		std::map<std::string, JsonValue>::const_iterator it;
 		for (it = value.properties().begin(); it != value.properties().end(); ++it)
 		{
-			if (it != value.properties().begin())
-				json += ",";
-
-			if (indent != -1)
+			if (it->second.type() != JsonType::undefined)
 			{
-				json.push_back('\n');
-				for (int j = 0; j < indent; j++)
-					json += "  ";
-			}
+				if (first == false)
+					json += ",";
+				first = false;
 
-			write_string(it->first, json);
-			json += ":";
-			write(it->second, json, indent);
+				if (indent != -1)
+				{
+					json.push_back('\n');
+					for (int j = 0; j < indent; j++)
+						json += "  ";
+				}
+
+				write_string(it->first, json);
+				json += ":";
+				write(it->second, json, indent);
+			}
 		}
 
 		if (indent != -1)
