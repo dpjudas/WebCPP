@@ -20,7 +20,7 @@ namespace web
 
 	void WebContext::setJsonResponse(const JsonValue& value, int statusCode, const std::string& statusText)
 	{
-		setTextResponse(value.to_json(), "application/json", statusCode, statusText);
+		setTextResponse(value.to_json(JsonFormatting::none), "application/json", statusCode, statusText);
 	}
 
 	void WebContext::setHtmlResponse(const std::string& html, int statusCode, const std::string& statusText)

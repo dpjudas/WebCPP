@@ -88,7 +88,7 @@ namespace web
 			if (value.items()[i].type() == JsonType::undefined)
 				json += "null";
 			else
-				write(value.items()[i], json, indent + 1);
+				write(value.items()[i], json, indent);
 		}
 
 		if (indent != -1)
