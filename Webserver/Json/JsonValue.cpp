@@ -213,6 +213,8 @@ namespace web
 					else
 						json.push_back('a' + (v - 10));
 				}
+				json.push_back('\\');
+				json.push_back('u');
 				for (int i = 0; i < 4; i++)
 				{
 					uint32_t v = (w2 >> (12 - i * 4)) & 15;
@@ -458,6 +460,15 @@ namespace web
 						else
 						{
 							throw std::runtime_error("Invalid unicode escape");
+						}
+					}
+					if (codepoint >= 0xd800 && codepoint <= 0xdbff && pos + 11 <= json.length() && json.compare(pos + 5, 2, "\\u") == 0)
+					{
+						unsigned long low = std::strtoul(json.substr(pos + 7, 4).c_str(), nullptr, 16);
+						if (low >= 0xdc00 && low <= 0xdfff)
+						{
+							codepoint = 0x10000 + ((codepoint - 0xd800) << 10) + (low - 0xdc00);
+							pos += 6;
 						}
 					}
 					result += from_utf32(codepoint);
