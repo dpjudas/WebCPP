@@ -76,6 +76,7 @@ namespace web
 		void setupUi();
 		void onColumnsUpdated();
 		void onBodyClick(Event* event);
+		void onEmptyAreaClick(Event* event);
 		void onBodyScroll(Event* event);
 		void onBodyFocus(Event* event);
 		void onBodyBlur(Event* event);

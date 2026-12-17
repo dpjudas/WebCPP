@@ -42,6 +42,7 @@ namespace web
 		body->element->addEventListener("blur", std::bind_front(&ListView::onBodyBlur, this));
 		body->element->addEventListener("keydown", std::bind_front(&ListView::onBodyKeyDown, this));
 		body->element->addEventListener("contextmenu", std::bind_front(&ListView::onBodyContextMenu, this));
+		element->addEventListener("click", std::bind_front(&ListView::onEmptyAreaClick, this));
 		element->addEventListener("contextmenu", std::bind_front(&ListView::onEmptyAreaContextMenu, this));
 		scrollVert->scroll = std::bind_front(&ListView::onScrollbarScroll, this);
 		scrollHorz->scroll = std::bind_front(&ListView::onScrollbarScroll, this);
@@ -227,6 +228,12 @@ namespace web
 		event->stopPropagation();
 		event->preventDefault();
 		selectItem(nullptr);
+	}
+
+	void ListView::onEmptyAreaClick(Event* event)
+	{
+		if (event->target() == element->handle)
+			onBodyClick(event);
 	}
 
 	void ListView::updateScrollbars()
