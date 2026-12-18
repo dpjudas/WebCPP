@@ -27,7 +27,7 @@ namespace web
 	enum class SelectionMode
 	{
 		single,
-		multi,
+		multiple,
 	};
 
 	class ListView : public View

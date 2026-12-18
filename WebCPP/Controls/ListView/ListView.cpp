@@ -205,12 +205,12 @@ namespace web
 				navigateToItem(item, event);
 			}
 		}
-		else if (keyCode == 32 && selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+Space
+		else if (keyCode == 32 && selectionMode == SelectionMode::multiple && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+Space
 		{
 			if (focusedItem() && focusedItem()->isSelectable())
 				toggleItem(focusedItem());
 		}
-		else if (keyCode == 65 && selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+A
+		else if (keyCode == 65 && selectionMode == SelectionMode::multiple && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+A
 		{
 			std::vector<ListViewItem*> items;
 			for (ListViewItem* item = rootItem()->firstChild(); item != nullptr; item = item->nextOpenItem())
@@ -298,8 +298,8 @@ namespace web
 		if (!item->isSelectable())
 			return;
 
-		const bool toggle = selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey());
-		const bool range = selectionMode == SelectionMode::extended && event->getShiftKey();
+		const bool toggle = selectionMode == SelectionMode::multiple && (event->getCtrlKey() || event->getMetaKey());
+		const bool range = selectionMode == SelectionMode::multiple && event->getShiftKey();
 
 		focusItem(item);
 		if (range)
@@ -528,7 +528,7 @@ namespace web
 	void ListView::navigateToItem(ListViewItem* item, Event* event)
 	{
 		focusItem(item);
-		if (selectionMode == SelectionMode::extended && event->getShiftKey())
+		if (selectionMode == SelectionMode::multiple && event->getShiftKey())
 			selectRange(anchorItem, item, event->getCtrlKey() || event->getMetaKey());
 		else if (selectionMode == SelectionMode::single || (!event->getCtrlKey() && !event->getMetaKey()))
 			selectItem(item);
