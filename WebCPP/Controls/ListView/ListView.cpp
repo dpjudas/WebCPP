@@ -8,6 +8,7 @@
 #include "WebCPP/Controls/ImageBox/ImageBox.h"
 #include "WebCPP/Controls/Scrollbar/Scrollbar.h"
 #include "WebCPP/Controls/Menu/Menu.h"
+#include <algorithm>
 
 namespace web
 {
@@ -77,7 +78,7 @@ namespace web
 	{
 		addClass("focused");
 		if (!focusedItem())
-			focusItem(selectedItem());
+			focusItem(curSelectedItems.empty() ? nullptr : curSelectedItems.front());
 	}
 
 	void ListView::onBodyBlur(Event* event)
@@ -129,8 +130,7 @@ namespace web
 						item = item->prevOpenItem();
 					if (item)
 					{
-						focusItem(item);
-						selectItem(item);
+						navigateToItem(item, event);
 					}
 				}
 			}
@@ -158,8 +158,7 @@ namespace web
 						item = item->nextOpenItem();
 					if (item)
 					{
-						focusItem(item);
-						selectItem(item);
+						navigateToItem(item, event);
 					}
 				}
 			}
@@ -173,8 +172,7 @@ namespace web
 				item = item->prevOpenItem();
 			if (item)
 			{
-				focusItem(item);
-				selectItem(item);
+				navigateToItem(item, event);
 			}
 		}
 		else if (keyCode == 36) // Home
@@ -184,8 +182,7 @@ namespace web
 				item = item->nextOpenItem();
 			if (item)
 			{
-				focusItem(item);
-				selectItem(item);
+				navigateToItem(item, event);
 			}
 		}
 		else if (keyCode == 38) // Arrow up
@@ -195,8 +192,7 @@ namespace web
 				item = item->prevOpenItem();
 			if (item)
 			{
-				focusItem(item);
-				selectItem(item);
+				navigateToItem(item, event);
 			}
 		}
 		else if (keyCode == 40) // Arrow down
@@ -206,9 +202,23 @@ namespace web
 				item = item->nextOpenItem();
 			if (item)
 			{
-				focusItem(item);
-				selectItem(item);
+				navigateToItem(item, event);
 			}
+		}
+		else if (keyCode == 32 && selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+Space
+		{
+			if (focusedItem() && focusedItem()->isSelectable())
+				toggleItem(focusedItem());
+		}
+		else if (keyCode == 65 && selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey())) // Ctrl+A
+		{
+			std::vector<ListViewItem*> items;
+			for (ListViewItem* item = rootItem()->firstChild(); item != nullptr; item = item->nextOpenItem())
+			{
+				if (isVisibleSelectableRow(item))
+					items.push_back(item);
+			}
+			setSelection(std::move(items));
 		}
 		else
 		{
@@ -288,9 +298,21 @@ namespace web
 		if (!item->isSelectable())
 			return;
 
+		const bool toggle = selectionMode == SelectionMode::extended && (event->getCtrlKey() || event->getMetaKey());
+		const bool range = selectionMode == SelectionMode::extended && event->getShiftKey();
+
 		focusItem(item);
-		selectItem(item);
+		if (range)
+			selectRange(anchorItem, item, toggle);
+		else if (toggle)
+			toggleItem(item);
+		else
+			selectItem(item);
 		if (!itemAlive())
+			return;
+
+		// Only a plain click activates the item
+		if (toggle || range)
 			return;
 
 		if (detail == 1)
@@ -339,7 +361,8 @@ namespace web
 		if (item->isSelectable())
 		{
 			focusItem(item);
-			selectItem(item);
+			if (!item->isSelected()) // keep a multi-selection the item is part of
+				selectItem(item);
 			if (detachCount != detachCountBefore && !containsItem(item))
 				return;
 		}
@@ -482,23 +505,160 @@ namespace web
 
 	void ListView::selectItem(ListViewItem* item)
 	{
-		if (!itemsSelectable || (item && !item->isSelectable()))
-			item = nullptr;
+		std::vector<ListViewItem*> items;
+		if (item)
+			items.push_back(item);
+		selectItems(std::move(items));
+	}
 
-		if (curSelectedItem != item)
+	void ListView::selectItems(std::vector<ListViewItem*> items)
+	{
+		setSelection(std::move(items));
+		anchorItem = curSelectedItems.empty() ? nullptr : curSelectedItems.front();
+	}
+
+	void ListView::setSelectionMode(SelectionMode mode)
+	{
+		selectionMode = mode;
+		if (selectionMode == SelectionMode::single && curSelectedItems.size() > 1)
+			selectItem(curSelectedItems.front());
+	}
+
+	// Keyboard navigation: Shift extends the range from the anchor, Ctrl only moves the focus
+	void ListView::navigateToItem(ListViewItem* item, Event* event)
+	{
+		focusItem(item);
+		if (selectionMode == SelectionMode::extended && event->getShiftKey())
+			selectRange(anchorItem, item, event->getCtrlKey() || event->getMetaKey());
+		else if (selectionMode == SelectionMode::single || (!event->getCtrlKey() && !event->getMetaKey()))
+			selectItem(item);
+	}
+
+	void ListView::toggleItem(ListViewItem* item)
+	{
+		std::vector<ListViewItem*> items = curSelectedItems;
+		auto it = std::find(items.begin(), items.end(), item);
+		if (it != items.end())
+			items.erase(it);
+		else
+			items.push_back(item);
+		anchorItem = item;
+		setSelection(std::move(items));
+	}
+
+	void ListView::selectRange(ListViewItem* from, ListViewItem* to, bool addToSelection)
+	{
+		// No anchor, or one hidden in a closed folder after selecting from code: the range starts here
+		if (!from || !from->view)
 		{
-			if (curSelectedItem && curSelectedItem->view)
-				curSelectedItem->view->removeClass("selected");
-			curSelectedItem = item;
-			if (curSelectedItem && curSelectedItem->view)
-				curSelectedItem->view->addClass("selected");
-			if (selectionChanged)
-				selectionChanged();
+			from = to;
+			anchorItem = to;
 		}
+
+		// Rows run from first to last in list order, whichever way the range was made
+		ListViewItem* first = from;
+		ListViewItem* last = to;
+		ListViewItem* cur = from;
+		while (cur && cur != to)
+			cur = cur->nextOpenItem();
+		if (!cur)
+		{
+			cur = to;
+			while (cur && cur != from)
+				cur = cur->nextOpenItem();
+			first = to;
+			last = cur ? from : to; // not connected: just the clicked row
+		}
+
+		std::vector<ListViewItem*> items;
+		if (addToSelection)
+			items = curSelectedItems;
+		for (cur = first; cur != nullptr; cur = cur->nextOpenItem())
+		{
+			if (isVisibleSelectableRow(cur))
+				items.push_back(cur);
+			if (cur == last)
+				break;
+		}
+		setSelection(std::move(items));
+	}
+
+	// All selection changes end here; selectionChanged fires once, and only if the set of selected items changed
+	void ListView::setSelection(std::vector<ListViewItem*> items)
+	{
+		for (ListViewItem* item : curSelectedItems)
+			item->selectedFlag = false;
+
+		std::vector<ListViewItem*> newSelection;
+		if (itemsSelectable)
+		{
+			for (ListViewItem* item : items)
+			{
+				if (item && item->isSelectable() && !item->selectedFlag)
+				{
+					item->selectedFlag = true;
+					newSelection.push_back(item);
+					if (selectionMode == SelectionMode::single)
+						break;
+				}
+			}
+		}
+
+		bool changed = newSelection.size() != curSelectedItems.size();
+		for (ListViewItem* item : curSelectedItems)
+		{
+			if (!item->selectedFlag)
+			{
+				changed = true;
+				if (item->view)
+					item->view->removeClass("selected");
+			}
+		}
+		for (ListViewItem* item : newSelection)
+		{
+			if (item->view)
+				item->view->addClass("selected");
+		}
+		curSelectedItems = std::move(newSelection);
+
+		if (changed && selectionChanged)
+			selectionChanged();
+	}
+
+	// For items leaving the list: drops item's children at any depth (and item itself if includeItem) from the selection
+	void ListView::deselectChildren(ListViewItem* item, bool includeItem)
+	{
+		auto isItemOrChild = [item, includeItem](const ListViewItem* cur)
+		{
+			for (const ListViewItem* p = includeItem ? cur : cur->parent(); p != nullptr; p = p->parent())
+			{
+				if (p == item)
+					return true;
+			}
+			return false;
+		};
+
+		if (anchorItem && isItemOrChild(anchorItem))
+			anchorItem = nullptr;
+
+		std::vector<ListViewItem*> items;
+		for (ListViewItem* cur : curSelectedItems)
+		{
+			if (!isItemOrChild(cur))
+				items.push_back(cur);
+		}
+		if (items.size() != curSelectedItems.size())
+			setSelection(std::move(items));
+	}
+
+	bool ListView::isVisibleSelectableRow(const ListViewItem* item) const
+	{
+		return item->isSelectable() && item->view && item->view->getVisible();
 	}
 
 	void ListView::clearList()
 	{
+		selectItem(nullptr); // one selectionChanged instead of one per removed item
 		if (root != nullptr)
 			root->removeAllChildren();
 	}
@@ -523,10 +683,7 @@ namespace web
 
 	std::vector<ListViewItem*> ListView::selectedItems()
 	{
-		std::vector<ListViewItem*> result;
-		if (curSelectedItem)
-			result.push_back(curSelectedItem);
-		return result;
+		return curSelectedItems;
 	}
 
 	ListViewItem* ListView::selectedItem()
@@ -551,6 +708,7 @@ namespace web
 	{
 		if (item != root.get())
 		{
+			deselectChildren(item, false); // one selectionChanged instead of one per hidden item
 			for (ListViewItem* cur = item->firstChild(); cur != nullptr; cur = cur->nextSibling())
 				onItemDetached(cur);
 			item->openFlag = false;
@@ -582,11 +740,13 @@ namespace web
 		{
 			if (item == curFocusItem)
 				curFocusItem = nullptr;
-			if (item == curSelectedItem)
+			if (item == anchorItem)
+				anchorItem = nullptr;
+			if (item->selectedFlag)
 			{
-				curSelectedItem = nullptr;
-				if (selectionChanged)
-					selectionChanged();
+				std::vector<ListViewItem*> items = curSelectedItems;
+				items.erase(std::find(items.begin(), items.end(), item));
+				setSelection(std::move(items));
 			}
 
 			if (item->isOpen())
@@ -606,6 +766,8 @@ namespace web
 	void ListView::createItemView(ListViewItem* item)
 	{
 		item->view = std::make_shared<ListViewItemView>(item);
+		if (item->selectedFlag)
+			item->view->addClass("selected");
 
 		item->view->element->addEventListener("click", std::bind_front(&ListView::onItemClick, this, item));
 		item->view->element->addEventListener("contextmenu", std::bind_front(&ListView::onItemContextMenu, this, item));

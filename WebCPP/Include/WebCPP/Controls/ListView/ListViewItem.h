@@ -33,6 +33,7 @@ namespace web
 
 		bool isSelectable() const { return selectableFlag; }
 		void setSelectable(bool selectable) { selectableFlag = selectable; }
+		bool isSelected() const { return selectedFlag; }
 
 		const ListViewItem* root() const;
 		ListViewItem* parent() const { return parentObj; }
@@ -67,6 +68,7 @@ namespace web
 		std::shared_ptr<ListViewItemView> view;
 		bool openFlag = true;
 		bool selectableFlag = true;
+		bool selectedFlag = false;
 
 		friend class ListView;
 	};

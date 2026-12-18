@@ -24,6 +24,12 @@ namespace web
 		positionAtCenter
 	};
 
+	enum class SelectionMode
+	{
+		single,
+		extended // Ctrl+click toggles, Shift+click selects a range, Ctrl+A selects all
+	};
+
 	class ListView : public View
 	{
 	public:
@@ -47,6 +53,7 @@ namespace web
 
 		void setAlternatingRowColors(bool enable);
 		void setItemsSelectable(bool enable);
+		void setSelectionMode(SelectionMode mode);
 
 		void scrollToItem(ListViewItem* item, ScrollToHint hint = ScrollToHint::ensureVisible);
 
@@ -58,6 +65,7 @@ namespace web
 		void setScrollTop(double y);
 
 		void selectItem(ListViewItem* item);
+		void selectItems(std::vector<ListViewItem*> items);
 		void focusItem(ListViewItem* item);
 
 		std::function<void(ListViewItem*)> activated;
@@ -96,12 +104,20 @@ namespace web
 		void updateScrollbars();
 		void onScrollbarScroll();
 		void onResize(std::vector<ResizeObserverEntry> entries);
+		void navigateToItem(ListViewItem* item, Event* event);
+		void toggleItem(ListViewItem* item);
+		void selectRange(ListViewItem* from, ListViewItem* to, bool addToSelection);
+		void setSelection(std::vector<ListViewItem*> items);
+		void deselectChildren(ListViewItem* item, bool includeItem);
+		bool isVisibleSelectableRow(const ListViewItem* item) const;
 
 		std::shared_ptr<ListViewHeader> header;
 		std::shared_ptr<ListViewBody> body;
 		std::unique_ptr<ListViewItem> root;
-		ListViewItem* curSelectedItem = nullptr;
+		std::vector<ListViewItem*> curSelectedItems;
 		ListViewItem* curFocusItem = nullptr;
+		ListViewItem* anchorItem = nullptr; // where a Shift range starts
+		SelectionMode selectionMode = SelectionMode::single;
 		std::shared_ptr<Scrollbar> scrollVert;
 		std::shared_ptr<Scrollbar> scrollHorz;
 		std::shared_ptr<ScrollbarCorner> scrollCorner;
