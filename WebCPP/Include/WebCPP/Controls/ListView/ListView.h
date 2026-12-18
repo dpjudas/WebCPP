@@ -27,7 +27,7 @@ namespace web
 	enum class SelectionMode
 	{
 		single,
-		extended // Ctrl+click toggles, Shift+click selects a range, Ctrl+A selects all
+		multi,
 	};
 
 	class ListView : public View
