@@ -19,6 +19,7 @@ namespace web
 		bool getAltKey();
 		bool getCtrlKey();
 		bool getMetaKey();
+		bool getShiftKey();
 		std::string getKey();
 		int getButton();
 

@@ -63,11 +63,13 @@ namespace web
 	std::unique_ptr<ListViewItem> ListViewItem::remove()
 	{
 		ListView* lv = listview();
-		if (lv->selectedItem() == this)
-			lv->selectItem(nullptr);
+		if (lv)
+		{
+			lv->deselectChildren(this, true);
 
-		if (lv->focusedItem() == this)
-			lv->focusItem(nullptr);
+			if (lv->focusedItem() == this)
+				lv->focusItem(nullptr);
+		}
 
 		std::unique_ptr<ListViewItem> item(this);
 

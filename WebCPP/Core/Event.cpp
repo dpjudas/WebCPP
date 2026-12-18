@@ -32,6 +32,11 @@ namespace web
 		return handle["metaKey"].as<bool>();
 	}
 
+	bool Event::getShiftKey()
+	{
+		return handle["shiftKey"].as<bool>();
+	}
+
 	std::string Event::getKey()
 	{
 		return handle["key"].as<std::string>();
