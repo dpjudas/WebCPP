@@ -27,7 +27,7 @@ namespace web
 
 	JSValue SvgElement::createElement(std::string tag, std::map<std::string, std::string> attributes)
 	{
-		auto svgelement = JSValue::global("document").call<JSValue>("createElement", tag);
+		auto svgelement = JSValue::global("document").call<JSValue>("createElementNS", xmlns, tag);
 		for (auto& it : attributes)
 		{
 			svgelement.call<void>("setAttribute", it.first, it.second);
@@ -38,7 +38,7 @@ namespace web
 	JSValue SvgElement::createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes)
 	{
 		auto document = JSValue::global("document");
-		auto svgelement = document.call<JSValue>("createElement", tag);
+		auto svgelement = document.call<JSValue>("createElementNS", xmlns, tag);
 		for (auto& it : attributes)
 		{
 			svgelement.call<void>("setAttribute", it.first, it.second);
