@@ -56,11 +56,6 @@ namespace web
 
 	void SvgBox::setViewbox(double x, double y, double width, double height)
 	{
-		getSvgElement()->setAttribute("viewBox", std::to_string(x) + " " + std::to_string(y) + " " + std::to_string(width) + " " + std::to_string(height));
-	}
-
-	SvgElement* SvgBox::getSvgElement() const
-	{
-		return static_cast<SvgElement*>(element.get());
+		documentElement()->setAttribute("viewBox", std::to_string(x) + " " + std::to_string(y) + " " + std::to_string(width) + " " + std::to_string(height));
 	}
 }

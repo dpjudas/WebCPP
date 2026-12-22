@@ -4,20 +4,6 @@
 
 namespace web
 {
-	class SvgElement;
-
-	class SvgBox : public View
-	{
-	public:
-		SvgBox();
-
-		void setViewbox(double x, double y, double width, double height);
-		SvgElement* getSvgElement() const;
-
-	private:
-		static const std::string xmlns;
-	};
-
 	class SvgElement : public Element
 	{
 	public:
@@ -26,8 +12,6 @@ namespace web
 		void clear();
 		void addElement(std::string tag, std::map<std::string, std::string> attributes);
 		void addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
-
-		void setPointerEvents(const std::string& value) { setAttribute("pointer-events", value); }
 
 		template<typename T>
 		std::shared_ptr<T> appendChild()
@@ -40,6 +24,18 @@ namespace web
 	private:
 		JSValue createElement(std::string tag, std::map<std::string, std::string> attributes);
 		JSValue createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
+	};
+
+	class SvgBox : public View
+	{
+	public:
+		SvgBox();
+
+		void setViewbox(double x, double y, double width, double height);
+		SvgElement* documentElement() const { return static_cast<SvgElement*>(element.get()); }
+
+	private:
+		static const std::string xmlns;
 	};
 
 	enum class SvgFillRule

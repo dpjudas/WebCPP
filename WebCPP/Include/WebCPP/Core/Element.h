@@ -56,7 +56,8 @@ namespace web
 		void setInnerText(const std::string& text);
 		void setInnerHtml(const std::string& html);
 
-		void setCursor(const std::string& cursor) { setAttribute("cursor", cursor); }
+		void setCursor(const std::string& cursor) { setStyle("cursor", cursor); }
+		void setPointerEvents(const std::string& value) { setStyle("pointer-events", value); }
 
 		void click();
 		void focus();
