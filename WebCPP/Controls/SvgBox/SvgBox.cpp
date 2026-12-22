@@ -3,34 +3,29 @@
 
 namespace web
 {
-	void SvgElementView::clear()
+	void SvgElement::clear()
 	{
-		// Remove attached views
-		if (getLayout())
-			getLayout()->clear();
-
-		// Remove elements created without a view
 		while (true)
 		{
-			auto child = element->handle["lastChild"];
+			auto child = handle["lastChild"];
 			if (child.isNull()) break;
-			element->handle.call<void>("removeChild", child);
+			handle.call<void>("removeChild", child);
 		}
 	}
 
-	void SvgElementView::addElement(std::string tag, std::map<std::string, std::string> attributes)
+	void SvgElement::addElement(std::string tag, std::map<std::string, std::string> attributes)
 	{
-		element->handle.call<void>("appendChild", createElement(tag, attributes));
+		handle.call<void>("appendChild", createElement(tag, attributes));
 	}
 
-	void SvgElementView::addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes)
+	void SvgElement::addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes)
 	{
-		element->handle.call<void>("appendChild", createElement(tag, text, attributes));
+		handle.call<void>("appendChild", createElement(tag, text, attributes));
 	}
 
-	JSValue SvgElementView::createElement(std::string tag, std::map<std::string, std::string> attributes)
+	JSValue SvgElement::createElement(std::string tag, std::map<std::string, std::string> attributes)
 	{
-		auto svgelement = JSValue::global("document").call<JSValue>("createElementNS", xmlns, tag);
+		auto svgelement = JSValue::global("document").call<JSValue>("createElement", tag);
 		for (auto& it : attributes)
 		{
 			svgelement.call<void>("setAttribute", it.first, it.second);
@@ -38,10 +33,10 @@ namespace web
 		return svgelement;
 	}
 
-	JSValue SvgElementView::createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes)
+	JSValue SvgElement::createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes)
 	{
 		auto document = JSValue::global("document");
-		auto svgelement = document.call<JSValue>("createElementNS", xmlns, tag);
+		auto svgelement = document.call<JSValue>("createElement", tag);
 		for (auto& it : attributes)
 		{
 			svgelement.call<void>("setAttribute", it.first, it.second);
@@ -50,23 +45,22 @@ namespace web
 		return svgelement;
 	}
 
-	const std::string SvgElementView::xmlns = "http://www.w3.org/2000/svg";
-
 	/////////////////////////////////////////////////////////////////////////////
 
-	SvgBox::SvgBox() : SvgElementView("svg")
+	const std::string SvgBox::xmlns = "http://www.w3.org/2000/svg";
+
+	SvgBox::SvgBox() : View(std::make_unique<SvgElement>("svg"))
 	{
 		addClass("svgbox");
-		createFlowLayout();
 	}
 
 	void SvgBox::setViewbox(double x, double y, double width, double height)
 	{
-		element->setAttribute("viewBox", std::to_string(x) + " " + std::to_string(y) + " " + std::to_string(width) + " " + std::to_string(height));
+		getSvgElement()->setAttribute("viewBox", std::to_string(x) + " " + std::to_string(y) + " " + std::to_string(width) + " " + std::to_string(height));
 	}
 
-	void SvgBox::addView(std::shared_ptr<SvgElementView> view)
+	SvgElement* SvgBox::getSvgElement() const
 	{
-		getLayout<FlowLayout>()->addView(view);
+		return static_cast<SvgElement*>(element.get());
 	}
 }

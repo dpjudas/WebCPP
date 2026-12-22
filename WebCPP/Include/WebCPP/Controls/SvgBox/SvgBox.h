@@ -4,29 +4,40 @@
 
 namespace web
 {
-	class SvgElementView : public View
-	{
-	public:
-		SvgElementView(std::string elementType) : View(xmlns, std::move(elementType)) {}
+	class SvgElement;
 
-		void clear();
-		void addElement(std::string tag, std::map<std::string, std::string> attributes);
-		void addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
-
-	private:
-		JSValue createElement(std::string tag, std::map<std::string, std::string> attributes);
-		JSValue createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
-
-		static const std::string xmlns;
-	};
-
-	class SvgBox : public SvgElementView
+	class SvgBox : public View
 	{
 	public:
 		SvgBox();
 
 		void setViewbox(double x, double y, double width, double height);
-		void addView(std::shared_ptr<SvgElementView> view);
+		SvgElement* getSvgElement() const;
+
+	private:
+		static const std::string xmlns;
+	};
+
+	class SvgElement : public Element
+	{
+	public:
+		using Element::Element;
+
+		void clear();
+		void addElement(std::string tag, std::map<std::string, std::string> attributes);
+		void addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
+
+		template<typename T>
+		std::shared_ptr<T> add()
+		{
+			auto element = std::make_shared<T>();
+			appendChild(element.get());
+			return element;
+		}
+
+	private:
+		JSValue createElement(std::string tag, std::map<std::string, std::string> attributes);
+		JSValue createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
 	};
 
 	enum class SvgFillRule
@@ -35,305 +46,305 @@ namespace web
 		evenodd
 	};
 
-	class SvgAnchor : public SvgElementView
+	class SvgAnchor : public SvgElement
 	{
 	public:
-		SvgAnchor() : SvgElementView("a") {}
+		SvgAnchor() : SvgElement("a") {}
 
-		void setDownload(const std::string& url) { element->setAttribute("download", url); }
-		void setHref(const std::string& url) { element->setAttribute("href", url); }
-		void setTarget(const std::string& target) { element->setAttribute("target", target); }
-		void setReferrerPolicy(const std::string& policy) { element->setAttribute("referrerpolicy", policy); }
+		void setDownload(const std::string& url) { setAttribute("download", url); }
+		void setHref(const std::string& url) { setAttribute("href", url); }
+		void setTarget(const std::string& target) { setAttribute("target", target); }
+		void setReferrerPolicy(const std::string& policy) { setAttribute("referrerpolicy", policy); }
 	};
 
-	class SvgAnimate : public SvgElementView
+	class SvgAnimate : public SvgElement
 	{
 	public:
-		SvgAnimate() : SvgElementView("animate") {}
+		SvgAnimate() : SvgElement("animate") {}
 	};
 
-	class SvgAnimateMotion : public SvgElementView
+	class SvgAnimateMotion : public SvgElement
 	{
 	public:
-		SvgAnimateMotion() : SvgElementView("animateMotion") {}
+		SvgAnimateMotion() : SvgElement("animateMotion") {}
 	};
 
-	class SvgAnimateTransform : public SvgElementView
+	class SvgAnimateTransform : public SvgElement
 	{
 	public:
-		SvgAnimateTransform() : SvgElementView("animateTransform") {}
+		SvgAnimateTransform() : SvgElement("animateTransform") {}
 	};
 
-	class SvgCircle : public SvgElementView
+	class SvgCircle : public SvgElement
 	{
 	public:
-		SvgCircle() : SvgElementView("circle") {}
+		SvgCircle() : SvgElement("circle") {}
 
-		void setX(const std::string& x) { element->setAttribute("cx", x); }
+		void setX(const std::string& x) { setAttribute("cx", x); }
 		void setX(double x) { setX(std::to_string(x)); }
-		void setY(const std::string& y) { element->setAttribute("cy", y); }
+		void setY(const std::string& y) { setAttribute("cy", y); }
 		void setY(double y) { setY(std::to_string(y)); }
-		void setRadius(const std::string& radius) { element->setAttribute("r", radius); }
+		void setRadius(const std::string& radius) { setAttribute("r", radius); }
 		void setRadius(double radius) { setRadius(std::to_string(radius)); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
 	};
 
-	class SvgClipPath : public SvgElementView
+	class SvgClipPath : public SvgElement
 	{
 	public:
-		SvgClipPath() : SvgElementView("clipPath") {}
+		SvgClipPath() : SvgElement("clipPath") {}
 	};
 
-	class SvgDefs : public SvgElementView
+	class SvgDefs : public SvgElement
 	{
 	public:
-		SvgDefs() : SvgElementView("defs") {}
+		SvgDefs() : SvgElement("defs") {}
 	};
 
-	class SvgDesc : public SvgElementView
+	class SvgDesc : public SvgElement
 	{
 	public:
-		SvgDesc() : SvgElementView("desc") {}
+		SvgDesc() : SvgElement("desc") {}
 	};
 
-	class SvgEllipse : public SvgElementView
+	class SvgEllipse : public SvgElement
 	{
 	public:
-		SvgEllipse() : SvgElementView("ellipse") {}
+		SvgEllipse() : SvgElement("ellipse") {}
 
-		void setX(const std::string& x) { element->setAttribute("cx", x); }
+		void setX(const std::string& x) { setAttribute("cx", x); }
 		void setX(double x) { setX(std::to_string(x)); }
-		void setY(const std::string& y) { element->setAttribute("cy", y); }
+		void setY(const std::string& y) { setAttribute("cy", y); }
 		void setY(double y) { setY(std::to_string(y)); }
-		void setRadiusX(const std::string& radius) { element->setAttribute("rx", radius); }
+		void setRadiusX(const std::string& radius) { setAttribute("rx", radius); }
 		void setRadiusX(double radius) { setRadiusX(std::to_string(radius)); }
-		void setRadiusY(const std::string& radius) { element->setAttribute("ry", radius); }
+		void setRadiusY(const std::string& radius) { setAttribute("ry", radius); }
 		void setRadiusY(double radius) { setRadiusY(std::to_string(radius)); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
 	};
 
-	class SvgForeignObject : public SvgElementView
+	class SvgForeignObject : public SvgElement
 	{
 	public:
-		SvgForeignObject() : SvgElementView("foreignObject") {}
+		SvgForeignObject() : SvgElement("foreignObject") {}
 	};
 
-	class SvgGroup : public SvgElementView
+	class SvgGroup : public SvgElement
 	{
 	public:
-		SvgGroup() : SvgElementView("g") {}
+		SvgGroup() : SvgElement("g") {}
 	};
 
-	class SvgImage : public SvgElementView
+	class SvgImage : public SvgElement
 	{
 	public:
-		SvgImage() : SvgElementView("image") {}
+		SvgImage() : SvgElement("image") {}
 
-		void setX(const std::string& x) { element->setAttribute("x", x); }
+		void setX(const std::string& x) { setAttribute("x", x); }
 		void setX(double x) { setX(std::to_string(x)); }
-		void setY(const std::string& y) { element->setAttribute("y", y); }
+		void setY(const std::string& y) { setAttribute("y", y); }
 		void setY(double y) { setY(std::to_string(y)); }
 
-		void setWidth(const std::string& width) { element->setAttribute("width", width); }
+		void setWidth(const std::string& width) { setAttribute("width", width); }
 		void setWidth(double width) { setWidth(std::to_string(width)); }
-		void setHeight(const std::string& height) { element->setAttribute("height", height); }
+		void setHeight(const std::string& height) { setAttribute("height", height); }
 		void setHeight(double height) { setHeight(std::to_string(height)); }
 
-		void setHref(const std::string& url) { element->setAttribute("href", url); }
-		void setPreserveAspectRatio(const std::string& value) { element->setAttribute("preserveAspectRatio", value); }
-		void setCrossOrigin(const std::string& value) { element->setAttribute("crossorigin", value); }
-		void setDecoding(const std::string& value) { element->setAttribute("decoding", value); }
+		void setHref(const std::string& url) { setAttribute("href", url); }
+		void setPreserveAspectRatio(const std::string& value) { setAttribute("preserveAspectRatio", value); }
+		void setCrossOrigin(const std::string& value) { setAttribute("crossorigin", value); }
+		void setDecoding(const std::string& value) { setAttribute("decoding", value); }
 	};
 
-	class SvgLine : public SvgElementView
+	class SvgLine : public SvgElement
 	{
 	public:
-		SvgLine() : SvgElementView("line") {}
+		SvgLine() : SvgElement("line") {}
 
-		void setX1(const std::string& x) { element->setAttribute("x1", x); }
+		void setX1(const std::string& x) { setAttribute("x1", x); }
 		void setX1(double x) { setX1(std::to_string(x)); }
-		void setX2(const std::string& x) { element->setAttribute("x2", x); }
+		void setX2(const std::string& x) { setAttribute("x2", x); }
 		void setX2(double x) { setX2(std::to_string(x)); }
-		void setY1(const std::string& y) { element->setAttribute("y1", y); }
+		void setY1(const std::string& y) { setAttribute("y1", y); }
 		void setY1(double y) { setY1(std::to_string(y)); }
-		void setY2(const std::string& y) { element->setAttribute("y2", y); }
+		void setY2(const std::string& y) { setAttribute("y2", y); }
 		void setY2(double y) { setY2(std::to_string(y)); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 	};
 
-	class SvgLinearGradient : public SvgElementView
+	class SvgLinearGradient : public SvgElement
 	{
 	public:
-		SvgLinearGradient() : SvgElementView("linearGradient") {}
+		SvgLinearGradient() : SvgElement("linearGradient") {}
 	};
 
-	class SvgMarker : public SvgElementView
+	class SvgMarker : public SvgElement
 	{
 	public:
-		SvgMarker() : SvgElementView("marker") {}
+		SvgMarker() : SvgElement("marker") {}
 	};
 
-	class SvgMask : public SvgElementView
+	class SvgMask : public SvgElement
 	{
 	public:
-		SvgMask() : SvgElementView("mask") {}
+		SvgMask() : SvgElement("mask") {}
 	};
 
-	class SvgMotionPath : public SvgElementView
+	class SvgMotionPath : public SvgElement
 	{
 	public:
-		SvgMotionPath() : SvgElementView("mpath") {}
+		SvgMotionPath() : SvgElement("mpath") {}
 	};
 
-	class SvgPath : public SvgElementView
+	class SvgPath : public SvgElement
 	{
 	public:
-		SvgPath() : SvgElementView("path") {}
+		SvgPath() : SvgElement("path") {}
 
-		void setData(const std::string& d) { element->setAttribute("d", d); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setData(const std::string& d) { setAttribute("d", d); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgPattern : public SvgElementView
+	class SvgPattern : public SvgElement
 	{
 	public:
-		SvgPattern() : SvgElementView("pattern") {}
+		SvgPattern() : SvgElement("pattern") {}
 	};
 
-	class SvgPolygon : public SvgElementView
+	class SvgPolygon : public SvgElement
 	{
 	public:
-		SvgPolygon() : SvgElementView("polygon") {}
+		SvgPolygon() : SvgElement("polygon") {}
 
-		void setPoints(const std::string& points) { element->setAttribute("points", points); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPoints(const std::string& points) { setAttribute("points", points); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgPolyline : public SvgElementView
+	class SvgPolyline : public SvgElement
 	{
 	public:
-		SvgPolyline() : SvgElementView("polyline") {}
+		SvgPolyline() : SvgElement("polyline") {}
 
-		void setPoints(const std::string& points) { element->setAttribute("points", points); }
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPoints(const std::string& points) { setAttribute("points", points); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgRadialGradient : public SvgElementView
+	class SvgRadialGradient : public SvgElement
 	{
 	public:
-		SvgRadialGradient() : SvgElementView("radialGradient") {}
+		SvgRadialGradient() : SvgElement("radialGradient") {}
 	};
 
-	class SvgRect : public SvgElementView
+	class SvgRect : public SvgElement
 	{
 	public:
-		SvgRect() : SvgElementView("rect") {}
+		SvgRect() : SvgElement("rect") {}
 
-		void setX(const std::string& x) { element->setAttribute("x", x); }
+		void setX(const std::string& x) { setAttribute("x", x); }
 		void setX(double x) { setX(std::to_string(x)); }
-		void setY(const std::string& y) { element->setAttribute("y", y); }
+		void setY(const std::string& y) { setAttribute("y", y); }
 		void setY(double y) { setY(std::to_string(y)); }
 
-		void setWidth(const std::string& width) { element->setAttribute("width", width); }
+		void setWidth(const std::string& width) { setAttribute("width", width); }
 		void setWidth(double width) { setWidth(std::to_string(width)); }
-		void setHeight(const std::string& height) { element->setAttribute("height", height); }
+		void setHeight(const std::string& height) { setAttribute("height", height); }
 		void setHeight(double height) { setHeight(std::to_string(height)); }
 
-		void setCornerRadiusX(const std::string& x) { element->setAttribute("rx", x); }
+		void setCornerRadiusX(const std::string& x) { setAttribute("rx", x); }
 		void setCornerRadiusX(double x) { setCornerRadiusX(std::to_string(x)); }
-		void setCornerRadiusY(const std::string& y) { element->setAttribute("ry", y); }
+		void setCornerRadiusY(const std::string& y) { setAttribute("ry", y); }
 		void setCornerRadiusY(double y) { setCornerRadiusY(std::to_string(y)); }
 
-		void setPathLength(double length) { element->setAttribute("pathLength", std::to_string(length)); }
+		void setPathLength(double length) { setAttribute("pathLength", std::to_string(length)); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
 	};
 
-	class SvgSet : public SvgElementView
+	class SvgSet : public SvgElement
 	{
 	public:
-		SvgSet() : SvgElementView("set") {}
+		SvgSet() : SvgElement("set") {}
 	};
 
-	class SvgStop : public SvgElementView
+	class SvgStop : public SvgElement
 	{
 	public:
-		SvgStop() : SvgElementView("stop") {}
+		SvgStop() : SvgElement("stop") {}
 	};
 
-	class SvgSymbol : public SvgElementView
+	class SvgSymbol : public SvgElement
 	{
 	public:
-		SvgSymbol() : SvgElementView("symbol") {}
+		SvgSymbol() : SvgElement("symbol") {}
 	};
 
 	enum class SvgLengthAdjust
@@ -349,88 +360,88 @@ namespace web
 		end
 	};
 
-	class SvgText : public SvgElementView
+	class SvgText : public SvgElement
 	{
 	public:
-		SvgText() : SvgElementView("text") {}
+		SvgText() : SvgElement("text") {}
 
-		void setX(const std::string& x) { element->setAttribute("x", x); }
+		void setX(const std::string& x) { setAttribute("x", x); }
 		void setX(double x) { setX(std::to_string(x)); }
-		void setY(const std::string& y) { element->setAttribute("y", y); }
+		void setY(const std::string& y) { setAttribute("y", y); }
 		void setY(double y) { setY(std::to_string(y)); }
 
-		void setDeltaX(const std::string& dx) { element->setAttribute("dx", dx); }
+		void setDeltaX(const std::string& dx) { setAttribute("dx", dx); }
 		void setDeltaX(double dx) { setDeltaX(std::to_string(dx)); }
-		void setDeltaY(const std::string& dy) { element->setAttribute("dy", dy); }
+		void setDeltaY(const std::string& dy) { setAttribute("dy", dy); }
 		void setDeltaY(double dy) { setDeltaY(std::to_string(dy)); }
 
-		void setRotate(const std::string& glyphRotateList) { element->setAttribute("rotate", glyphRotateList); }
+		void setRotate(const std::string& glyphRotateList) { setAttribute("rotate", glyphRotateList); }
 
-		void setLengthAdjust(SvgLengthAdjust v) { element->setAttribute("textLength", v == SvgLengthAdjust::spacing ? "spacing" : "spacingAndGlyphs"); }
-		void setTextLength(double length) { element->setAttribute("textLength", std::to_string(length)); }
+		void setLengthAdjust(SvgLengthAdjust v) { setAttribute("textLength", v == SvgLengthAdjust::spacing ? "spacing" : "spacingAndGlyphs"); }
+		void setTextLength(double length) { setAttribute("textLength", std::to_string(length)); }
 
-		void setText(const std::string& text) { clear(); element->handle.call<void>("appendChild", JSValue::global("document").call<JSValue>("createTextNode", text)); }
+		void setText(const std::string& text) { clear(); handle.call<void>("appendChild", JSValue::global("document").call<JSValue>("createTextNode", text)); }
 
-		void setTextAnchor(SvgTextAlignment value) { element->setAttribute("text-anchor", value == SvgTextAlignment::start ? "start" : (value == SvgTextAlignment::middle) ? "middle" : "end"); }
-		void setAlignmentBaseline(SvgTextAlignment value) { element->setAttribute("alignment-baseline", value == SvgTextAlignment::start ? "start" : (value == SvgTextAlignment::middle) ? "middle" : "end"); }
+		void setTextAnchor(SvgTextAlignment value) { setAttribute("text-anchor", value == SvgTextAlignment::start ? "start" : (value == SvgTextAlignment::middle) ? "middle" : "end"); }
+		void setAlignmentBaseline(SvgTextAlignment value) { setAttribute("alignment-baseline", value == SvgTextAlignment::start ? "start" : (value == SvgTextAlignment::middle) ? "middle" : "end"); }
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgTextPath : public SvgElementView
+	class SvgTextPath : public SvgElement
 	{
 	public:
-		SvgTextPath() : SvgElementView("textPath") {}
+		SvgTextPath() : SvgElement("textPath") {}
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgTitle : public SvgElementView
+	class SvgTitle : public SvgElement
 	{
 	public:
-		SvgTitle() : SvgElementView("title") {}
+		SvgTitle() : SvgElement("title") {}
 
-		void setText(const std::string& text) { clear(); element->handle.call<void>("appendChild", JSValue::global("document").call<JSValue>("createTextNode", text)); }
+		void setText(const std::string& text) { clear(); handle.call<void>("appendChild", JSValue::global("document").call<JSValue>("createTextNode", text)); }
 	};
 
-	class SvgTextSpan : public SvgElementView
+	class SvgTextSpan : public SvgElement
 	{
 	public:
-		SvgTextSpan() : SvgElementView("tspan") {}
+		SvgTextSpan() : SvgElement("tspan") {}
 
-		void setStroke(const std::string& value) { element->setAttribute("stroke", value); }
-		void setStrokeDashArray(const std::string& value) { element->setAttribute("stroke-dasharray", value); }
-		void setStrokeLineCap(const std::string& value) { element->setAttribute("stroke-linecap", value); }
-		void setStrokeLineJoin(const std::string& value) { element->setAttribute("stroke-linejoin", value); }
-		void setStrokeMiterLimit(const std::string& value) { element->setAttribute("stroke-miterlimit", value); }
-		void setStrokeWidth(const std::string& value) { element->setAttribute("stroke-width", value); }
+		void setStroke(const std::string& value) { setAttribute("stroke", value); }
+		void setStrokeDashArray(const std::string& value) { setAttribute("stroke-dasharray", value); }
+		void setStrokeLineCap(const std::string& value) { setAttribute("stroke-linecap", value); }
+		void setStrokeLineJoin(const std::string& value) { setAttribute("stroke-linejoin", value); }
+		void setStrokeMiterLimit(const std::string& value) { setAttribute("stroke-miterlimit", value); }
+		void setStrokeWidth(const std::string& value) { setAttribute("stroke-width", value); }
 		void setStrokeWidth(double value) { setStrokeWidth(std::to_string(value)); }
 
-		void setFill(const std::string& value) { element->setAttribute("fill", value); }
-		void setFillRule(SvgFillRule rule) { element->setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
+		void setFill(const std::string& value) { setAttribute("fill", value); }
+		void setFillRule(SvgFillRule rule) { setAttribute("fill-rule", rule == SvgFillRule::evenodd ? "evenodd" : "nonzero"); }
 	};
 
-	class SvgUse : public SvgElementView
+	class SvgUse : public SvgElement
 	{
 	public:
-		SvgUse() : SvgElementView("use") {}
+		SvgUse() : SvgElement("use") {}
 	};
 }
