@@ -27,8 +27,10 @@ namespace web
 		void addElement(std::string tag, std::map<std::string, std::string> attributes);
 		void addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
 
+		void setPointerEvents(const std::string& value) { setAttribute("pointer-events", value); }
+
 		template<typename T>
-		std::shared_ptr<T> add()
+		std::shared_ptr<T> appendChild()
 		{
 			auto element = std::make_shared<T>();
 			appendChild(element.get());

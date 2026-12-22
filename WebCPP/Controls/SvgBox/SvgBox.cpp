@@ -49,7 +49,7 @@ namespace web
 
 	const std::string SvgBox::xmlns = "http://www.w3.org/2000/svg";
 
-	SvgBox::SvgBox() : View(std::make_unique<SvgElement>("svg"))
+	SvgBox::SvgBox() : View(std::make_unique<SvgElement>(xmlns, "svg"))
 	{
 		addClass("svgbox");
 	}

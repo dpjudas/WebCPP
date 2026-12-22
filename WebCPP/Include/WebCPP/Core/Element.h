@@ -56,6 +56,8 @@ namespace web
 		void setInnerText(const std::string& text);
 		void setInnerHtml(const std::string& html);
 
+		void setCursor(const std::string& cursor) { setAttribute("cursor", cursor); }
+
 		void click();
 		void focus();
 		void setTabIndex(int index) { setAttribute("tabindex", std::to_string(index)); }

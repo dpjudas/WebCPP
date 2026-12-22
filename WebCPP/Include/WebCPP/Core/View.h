@@ -64,9 +64,6 @@ namespace web
 
 		View* parent() const;
 
-		void setCursor(const std::string& cursor) { element->setAttribute("cursor", cursor); }
-		void setPointerEvents(const std::string& value) { element->setAttribute("pointer-events", value); }
-
 	private:
 		void updateClassAttribute();
 
