@@ -3,6 +3,8 @@
 
 namespace web
 {
+	const std::string SvgElement::xmlns = "http://www.w3.org/2000/svg";
+
 	void SvgElement::clear()
 	{
 		while (true)
@@ -47,9 +49,7 @@ namespace web
 
 	/////////////////////////////////////////////////////////////////////////////
 
-	const std::string SvgBox::xmlns = "http://www.w3.org/2000/svg";
-
-	SvgBox::SvgBox() : View(std::make_unique<SvgElement>(xmlns, "svg"))
+	SvgBox::SvgBox() : View(std::make_unique<SvgElement>("svg"))
 	{
 		addClass("svgbox");
 	}

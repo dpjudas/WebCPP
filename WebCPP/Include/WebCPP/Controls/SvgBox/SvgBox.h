@@ -7,11 +7,14 @@ namespace web
 	class SvgElement : public Element
 	{
 	public:
-		using Element::Element;
+		SvgElement(JSValue handle) : Element(handle) {}
+		SvgElement(std::string elementType) : Element(xmlns, elementType) {}
 
 		void clear();
 		void addElement(std::string tag, std::map<std::string, std::string> attributes);
 		void addElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
+
+		using Element::appendChild;
 
 		template<typename T>
 		std::shared_ptr<T> appendChild()
@@ -24,6 +27,8 @@ namespace web
 	private:
 		JSValue createElement(std::string tag, std::map<std::string, std::string> attributes);
 		JSValue createElement(std::string tag, std::string text, std::map<std::string, std::string> attributes);
+
+		static const std::string xmlns;
 	};
 
 	class SvgBox : public View
@@ -33,9 +38,6 @@ namespace web
 
 		void setViewbox(double x, double y, double width, double height);
 		SvgElement* documentElement() const { return static_cast<SvgElement*>(element.get()); }
-
-	private:
-		static const std::string xmlns;
 	};
 
 	enum class SvgFillRule
